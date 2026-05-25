@@ -1,0 +1,1498 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Peta Interaktif Taman Sari</title>
+
+<!-- MAPBOX -->
+
+<link href="https://api.mapbox.com/mapbox-gl-js/v3.2.0/mapbox-gl.css" rel="stylesheet">
+
+<script src="https://api.mapbox.com/mapbox-gl-js/v3.2.0/mapbox-gl.js"></script>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+display:grid;
+grid-template-columns:360px minmax(420px,1fr) 390px;
+height:100vh;
+height:100dvh;
+overflow:hidden;
+background:#f5f7fb;
+}
+
+/* SIDEBAR KIRI */
+
+.sidebar-left{
+
+width:100%;
+background:#9b6b43;
+color:white;
+padding:38px;
+overflow:auto;
+
+}
+
+.sidebar-left h1{
+
+font-size:36px;
+letter-spacing:0.5px;
+margin-bottom:30px;
+
+}
+
+.sidebar-left p{
+
+line-height:1.8;
+margin-bottom:22px;
+font-size:17px;
+color:#fff7ef;
+
+}
+
+.sidebar-left h2{
+
+margin-top:34px;
+margin-bottom:14px;
+font-size:24px;
+
+}
+
+/* SELECT */
+
+.select-box{
+
+width:100%;
+padding:14px 16px;
+border-radius:14px;
+border:none;
+font-size:16px;
+margin-bottom:18px;
+background:#ffffff;
+color:#111827;
+
+}
+
+/* ROUTE INFO */
+
+#route-info{
+
+margin-top:24px;
+background:#f8f3ef;
+color:black;
+padding:18px 20px;
+border-radius:16px;
+line-height:1.7;
+box-shadow:0 12px 28px rgba(0,0,0,0.16);
+
+}
+
+/* MAP */
+
+#map{
+width:100%;
+height:100%;
+min-width:0;
+}
+
+/* SIDEBAR KANAN */
+
+.sidebar-right{
+
+width:100%;
+background:white;
+padding:38px;
+overflow:auto;
+box-shadow:-2px 0 15px rgba(0,0,0,0.15);
+
+}
+
+.sidebar-right h2{
+
+font-size:32px;
+margin-bottom:24px;
+letter-spacing:0.5px;
+
+}
+
+.vt-card{
+
+background:#9b6b43;
+padding:34px;
+border-radius:24px;
+color:white;
+box-shadow:0 18px 38px rgba(139,94,60,0.24);
+
+}
+
+.vt-card h3{
+
+font-size:34px;
+line-height:1.18;
+margin-bottom:24px;
+
+}
+
+.vt-card p{
+
+line-height:1.75;
+font-size:18px;
+
+}
+
+.vt-card a{
+
+display:inline-block;
+margin-top:24px;
+padding:14px 24px;
+background:white;
+color:#9b6b43;
+text-decoration:none;
+border-radius:14px;
+font-weight:bold;
+font-size:16px;
+
+}
+
+.mini-tour{
+width:100%;
+aspect-ratio:16/10;
+border-radius:18px;
+overflow:hidden;
+background:#9b6b43;
+box-shadow:0 14px 32px rgba(0,0,0,0.18);
+margin-bottom:24px;
+position:relative;
+}
+
+.mini-tour iframe{
+width:100%;
+height:220%;
+position:absolute;
+left:0;
+top:-62%;
+border:0;
+display:block;
+pointer-events:none;
+}
+
+.mini-tour::after{
+content:"";
+position:absolute;
+inset:0;
+background:linear-gradient(to top, rgba(0,0,0,0.18), rgba(0,0,0,0));
+pointer-events:none;
+}
+
+.mini-tour-link{
+position:absolute;
+inset:0;
+z-index:2;
+}
+
+.vt-card .mini-tour-link{
+display:block;
+margin:0;
+padding:0;
+background:transparent;
+border-radius:0;
+color:transparent;
+font-size:0;
+line-height:0;
+text-decoration:none;
+}
+
+.tour-open-link{
+display:inline-block;
+margin-top:18px;
+padding:12px 18px;
+background:white;
+color:#9b6b43;
+text-decoration:none;
+border-radius:12px;
+font-weight:bold;
+font-size:15px;
+}
+
+#building-info{
+margin-top:34px !important;
+padding-top:28px;
+border-top:1px solid rgba(255,255,255,0.24);
+}
+
+#building-info h3{
+font-size:24px !important;
+line-height:1.3;
+margin-bottom:14px !important;
+}
+
+#building-info p{
+font-size:17px;
+line-height:1.8;
+text-align:justify;
+}
+
+#directions-panel{
+display:none;
+}
+
+/* POPUP */
+
+.mapboxgl-popup-content{
+
+border-radius:15px;
+padding:18px;
+
+}
+
+.popup-btn{
+
+display:inline-block;
+margin-top:12px;
+padding:10px 15px;
+background:#c1121f;
+color:white;
+text-decoration:none;
+border-radius:10px;
+
+}
+
+/* ICON VEHICLE */
+
+.vehicle-marker{
+
+min-width:48px;
+padding:7px 10px;
+border-radius:999px;
+background:#ffffff;
+color:#081229;
+font-size:13px;
+font-weight:700;
+text-align:center;
+border:2px solid #c1121f;
+
+filter:drop-shadow(
+0 0 6px black
+);
+
+}
+
+/* MOBILE */
+
+@media(max-width:768px){
+
+html,
+body{
+height:auto;
+min-height:100%;
+}
+
+body{
+display:flex;
+flex-direction:column;
+overflow:auto;
+}
+
+.sidebar-left,
+.sidebar-right{
+
+width:100%;
+height:auto;
+overflow:visible;
+
+}
+
+.sidebar-left{
+padding:24px;
+max-height:none;
+text-align:justify;
+}
+
+.sidebar-left h1{
+font-size:30px;
+}
+
+.sidebar-left p{
+font-size:15px;
+line-height:1.75;
+text-align:justify;
+}
+
+#map{
+width:100%;
+height:58svh;
+min-height:390px;
+flex:none;
+order:2;
+}
+
+.sidebar-left{
+order:1;
+}
+
+.sidebar-right{
+order:3;
+padding:24px;
+}
+
+#directions-panel{
+display:none;
+}
+
+.vt-card{
+border-radius:16px;
+}
+
+.vt-card h3{
+font-size:28px;
+}
+
+.mini-tour{
+aspect-ratio:16/9;
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- SIDEBAR KIRI -->
+
+<div class="sidebar-left">
+
+<h1>PETUNJUK</h1>
+
+<p>
+- Klik dua kali lokasi mana saja pada peta untuk menentukan titik awal perjalanan.
+</p>
+
+<p>
+- Tujuan akhir otomatis menuju Tamansari Yogyakarta.
+</p>
+
+<p>
+- Garis merah menunjukkan rute tercepat kendaraan.
+</p>
+
+<p>
+- Klik bangunan atau kolam untuk melihat informasi.
+</p>
+
+<p>
+- Klik tombol Virtual Tour untuk masuk ke panorama 360°.
+</p>
+
+<h2>PILIH KENDARAAN</h2>
+
+<select id="vehicle" class="select-box">
+
+<option value="driving">
+Mobil / Roda 4
+</option>
+
+<option value="cycling">
+Motor / Roda 2
+</option>
+
+</select>
+
+<h2>BASEMAP</h2>
+
+<select id="basemap" class="select-box">
+
+<option value="satellite-streets-v12">
+Satellite Streets
+</option>
+
+<option value="streets-v12">
+Street
+</option>
+
+<option value="light-v11">
+Light
+</option>
+
+<option value="dark-v11">
+Dark
+</option>
+
+</select>
+
+<div id="route-info">
+    <div id="steps"></div>
+
+Belum ada rute dipilih
+
+</div>
+<ol id="steps"></ol>
+
+</div>
+
+<!-- MAP -->
+
+<div id="map"></div>
+<div id="directions-panel">
+
+    <h3>
+        Petunjuk Perjalanan
+    </h3>
+
+    <div id="route-info"></div>
+
+    <ol id="steps"></ol>
+
+</div>
+
+<!-- SIDEBAR KANAN -->
+
+<div class="sidebar-right">
+
+<h2>VIRTUAL TOUR 360°</h2>
+
+<div class="vt-card">
+
+<h3>Situs Tamansari Yogyakarta</h3>
+
+<p>
+Virtual Tour 360&deg; Situs Tamansari Yogyakarta
+</p>
+
+<div class="mini-tour">
+<iframe id="miniTourFrame" src="../virtualtour/index.htm?media-index=1&preview=1&clean=3" title="Preview Virtual Tour Tamansari Yogyakarta"></iframe>
+<a id="miniTourLink" class="mini-tour-link" href="virtualtour.html?media-index=1" aria-label="Buka Virtual Tour">Buka Virtual Tour</a>
+</div>
+
+<a id="openTourLink" class="tour-open-link" href="virtualtour.html?media-index=1">
+Lihat Lebih Besar
+</a>
+
+<div id="building-info" style="margin-top:22px; line-height:1.7;">
+
+<h3 style="font-size:20px; margin-bottom:10px;">
+Informasi Bangunan
+</h3>
+
+<p>
+Klik bangunan 3D pada peta untuk melihat sejarah singkat dan masuk langsung ke panorama bangunan tersebut.
+</p>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+// TOKEN MAPBOX
+
+mapboxgl.accessToken = 'pk.eyJ1Ijoic2FudHlhbmdlbGljYTEwIiwiYSI6ImNtcDRndnY5ZjAydTIyc3I3OWhsZzN4aW4ifQ.zOemODW_tdEUHJ2wHCMb2A';
+
+
+// KOORDINAT TAMAN SARI
+
+const tamanSari = [110.3594,-7.8101];
+
+
+// MAP
+
+const map = new mapboxgl.Map({
+    
+
+container:'map',
+
+style:'mapbox://styles/mapbox/satellite-streets-v12',
+
+center:tamanSari,
+
+zoom:16,
+
+pitch:30,
+
+bearing:0,
+
+antialias:true
+
+});
+
+
+
+
+// CONTROL
+
+map.addControl(
+new mapboxgl.NavigationControl()
+);
+
+map.addControl(
+new mapboxgl.FullscreenControl()
+);
+
+map.addControl(
+
+new mapboxgl.GeolocateControl({
+
+positionOptions:{
+enableHighAccuracy:true
+},
+
+trackUserLocation:true
+
+})
+
+);
+
+
+
+
+// FUNCTION LOAD LAYER
+
+function loadTamansariLayers(){
+
+
+
+// GEOJSON SOURCE
+
+if(!map.getSource('tamansari')){
+
+map.addSource('tamansari',{
+
+type:'geojson',
+
+data:'../assets/data/tamansari.geojson'
+
+});
+
+}
+
+
+
+
+
+
+
+
+
+// BANGUNAN 3D
+
+if (!map.getLayer('bangunan-3d')) {
+
+map.addLayer({
+
+id: 'bangunan-3d',
+
+type: 'fill-extrusion',
+
+source: 'tamansari',
+
+filter: [
+
+'any',
+
+['has','GEDHONG TEMANTEN'],
+['has','GEDHONG PANGUNJUKAN'],
+['has','GAPURO PANGGUNG'],
+['has','GEDHONG SEKAWAN'],
+['has','GEDHONG_SEKAWAN'],
+['has','MASUK UMBUL'],
+['has','KOMPLEK BINANGUL'],
+['has','PINTU KELUAR'],
+['has','GAPURO AGUNG'],
+['has','GEDHONG LOPO LOPO']
+
+],
+
+paint: {
+
+'fill-extrusion-color':'#9b6b43',
+
+'fill-extrusion-height':[
+'to-number',
+['get','height']
+],
+
+'fill-extrusion-base':0,
+
+'fill-extrusion-opacity':0.8
+
+}
+
+});
+
+}
+
+
+// KOLAM
+
+if(!map.getLayer('kolam')){
+
+map.addLayer({
+
+id:'kolam',
+
+type:'fill',
+
+source:'tamansari',
+
+filter:[
+
+'any',
+
+['has','UMBUL MUNCAR'],
+['has','UMBUL  BINANGUN'],
+['has','UMBUL KURAS']
+
+],
+
+paint:{
+
+'fill-color':'#38bdf8',
+
+'fill-opacity':0.65
+
+}
+
+});
+
+}
+
+
+
+
+// OUTLINE
+
+if(!map.getLayer('outline')){
+
+map.addLayer({
+
+id:'outline',
+
+type:'line',
+
+source:'tamansari',
+
+paint:{
+
+'line-color':'#f5e6d3',
+
+'line-width':0.7,
+
+'line-opacity':0.45
+
+}
+
+});
+
+}
+
+}
+
+
+
+
+// LOAD PERTAMA
+
+map.on('load',()=>{
+    
+
+loadTamansariLayers();
+
+});
+
+
+
+
+
+
+// POPUP
+
+const tourTargets = {
+  Gedhong_Temanten: {
+    mediaIndex: 1,
+    title: 'Gedhong Temanten',
+    history: 'Gedhong Temanten yang dalam bahasa jawa berarti pasangan atau pengantin, Pada masa Kesultanan Yogyakarta, tata ruang di lingkungan keraton sangat memperhatikan norma sosial, adat, serta etika pergaulan antara laki-laki dan perempuan yang bukan mahram. Oleh karena itu, penataan ruang di Gedhong Temanten dibuat terpisah antara laki-laki dan perempuan. Bagian utara dan selatan bangunan difungsikan secara berbeda untuk menjaga keteraturan dan privasi sesuai budaya serta nilai-nilai kesopanan yang berlaku pada masa itu.'
+  },
+  Gedhong_Pangunjukan: {
+    mediaIndex: 1,
+    title: 'Gedhong Pangunjukan',
+    history: 'Gedhong Pangunjukan berfungsi sebagai penyajian hidangan serta minuman bagi Sultan dan Keluarga Keraton.'
+  },
+  Gapuro_Panggung: {
+    mediaIndex: 3,
+    title: 'Gapuro Panggung',
+    history: 'Gapuro Pangggung pada masa Kesultanan Yogyakarta berfungsi sebagai tempat pengamatan dan menikmati pemandangan kawasan taman kerajaan. Bangunan ini digunakan oleh Sultan dan keluarga kerajaan untuk melihat area Tamansari dari sisi barat maupun timur serta melakukan pengawasan terhadap kawasan di sekitarnya.'
+  },
+  Gedhong_Sekawan1: {
+    mediaIndex: 12,
+    title: 'Gedhong Sekawan',
+    history: 'Gedhong Sekawan difungsikan sebagai ruang pembelajaran untuk membentuk kepribadian, tata krama, serta keterampilan perempuan bangsawan sesuai dengan adat dan aturan yang berlaku di lingkungan Keraton Yogyakarta. Para putri kerajaan diajarkan berbagai keterampilan tradisional dan etika kehidupan keraton, seperti tata cara berpakaian adat Jawa, penggunaan jarik, seni tari tradisional, memainkan gamelan, hingga tradisi menyirih.'
+  },
+  Gedhong_Sekawan2: {
+    mediaIndex: 19,
+    title: 'Gedhong Sekawan',
+    history: 'Gedhong Sekawan difungsikan sebagai ruang pembelajaran untuk membentuk kepribadian, tata krama, serta keterampilan perempuan bangsawan sesuai dengan adat dan aturan yang berlaku di lingkungan Keraton Yogyakarta. Para putri kerajaan diajarkan berbagai keterampilan tradisional dan etika kehidupan keraton, seperti tata cara berpakaian adat Jawa, penggunaan jarik, seni tari tradisional, memainkan gamelan, hingga tradisi menyirih.'
+  },
+  Gedhong_Sekawan3: {
+    mediaIndex: 20,
+    title: 'Gedhong Sekawan',
+    history: 'Gedhong Sekawan difungsikan sebagai ruang pembelajaran untuk membentuk kepribadian, tata krama, serta keterampilan perempuan bangsawan sesuai dengan adat dan aturan yang berlaku di lingkungan Keraton Yogyakarta. Para putri kerajaan diajarkan berbagai keterampilan tradisional dan etika kehidupan keraton, seperti tata cara berpakaian adat Jawa, penggunaan jarik, seni tari tradisional, memainkan gamelan, hingga tradisi menyirih.'
+  },
+  Gedhong_Sekawan4: {
+    mediaIndex: 25,
+    title: 'Gedhong Sekawan',
+    history: 'Gedhong Sekawan difungsikan sebagai ruang pembelajaran untuk membentuk kepribadian, tata krama, serta keterampilan perempuan bangsawan sesuai dengan adat dan aturan yang berlaku di lingkungan Keraton Yogyakarta. Para putri kerajaan diajarkan berbagai keterampilan tradisional dan etika kehidupan keraton, seperti tata cara berpakaian adat Jawa, penggunaan jarik, seni tari tradisional, memainkan gamelan, hingga tradisi menyirih.'
+  },
+  Masuk_Umbul: {
+    mediaIndex: 27,
+    title: 'Masuk Umbul',
+    history: 'Area masuk Umbul mengarahkan pengunjung menuju komplek Binangul dan 3 Umbul Tamansari Yogyakarta.'
+  },
+  Komplek_Binangul1: {
+    mediaIndex: 45,
+    title: 'Komplek Binangul',
+    history: 'Bagian utara Komplek Binangul di Tamansari pada masa dahulu digunakan sebagai tempat berganti pakaian bagi putri-putri kerajaan sebelum dan sesudah memasuki area pemandian. Ruangan tersebut menjadi bagian penting dalam mendukung aktivitas keluarga kerajaan di Tamansari dengan tetap menjaga kenyamanan, privasi, dan tata krama lingkungan keraton. Seiring berjalannya waktu dan berkembangnya fungsi Tamansari sebagai situs wisata budaya dan sejarah, bagian utara komplek tersebut kini dialihfungsikan menjadi ruang pameran. Ruang ini digunakan untuk menampilkan berbagai informasi mengenai kehidupan dan budaya Keraton Yogyakarta pada masa lampau, termasuk koleksi rempah-rempah tradisional serta lukisan bernilai historis dan budaya.'
+  },
+  Komplek_Binangul2: {
+    mediaIndex: 31,
+    title: 'Komplek Binangul',
+    history: 'Di sisi timur Komplek Binangun terdapat ruang perawatan putri kerajaan yang digunakan untuk pijat tradisional, sauna, dan luluran sebagai bagian dari tradisi perawatan tubuh bangsawan keraton. Sementara itu, sisi barat digunakan sebagai tempat meletakkan dan menyimpan pakaian para putri sebelum dan sesudah memasuki area pemandian.'
+  },
+  Pintu_Keluar: {
+    mediaIndex: 42,
+    title: 'Pintu Keluar',
+    history: 'Pintu Keluar menjadi akses akhir dari alur kunjungan pada Situs Tamansari Yogyakarta.'
+  },
+  Gapuro_Agung: {
+    mediaIndex: 54,
+    title: 'Gapuro Agung',
+    history: 'Gapuro Agung merupakan gerbang utama di Tamansari yang pada masa dahulu digunakan sebagai pintu masuk resmi bagi Sri Sultan Hamengkubuwono I dan keluarga kerajaan Kesultanan Yogyakarta. Bangunan ini memiliki fungsi penting sebagai akses utama menuju kompleks taman kerajaan yang bersifat privat dan eksklusif. Sebagai gerbang utama, Gapuro Agung menjadi simbol kehormatan dan kewibawaan kerajaan. Melalui pintu inilah Sri Sultan Hamengkubuwono I memasuki Tamansari untuk melakukan berbagai aktivitas kerajaan.'
+  },
+  Umbul_Muncar: {
+    mediaIndex: 51,
+    title: 'Umbul Muncar',
+    history: 'Umbul Muncar namanya berasal dari kata “muncar” atau “muncrat" yang merujuk pada air yang memancar keluar dari dalam tanah. Kolam ini dahulu digunakan sebagai tempat bermain air bagi anak-anak perempuan kerajaan yang masih berusia kecil, khususnya yang telah mulai memahami aktivitas bermain dan berinteraksi di lingkungan pemandian kerajaan.'
+  },
+  Umbul_Binangun: {
+    mediaIndex: 51,
+    title: 'Umbul Binangun',
+    history: 'Umbul Binangun merupakan kolam pemandian utama di Situs Tamansari yang diperuntukkan bagi putri-putri kerajaan yang telah memasuki usia remaja. Nama “Binangun” berasal dari kata “bangun” atau “membangun,” yang memiliki makna pembinaan, pendidikan, dan proses pendewasaan. Kolam ini digunakan sebagai tempat melatih kemampuan fisik serta pembentukan karakter para putri kerajaan. Di tempat ini mereka belajar berenang, menyelam, serta melatih kemampuan menahan napas di dalam air. Aktivitas tersebut tidak hanya bertujuan untuk rekreasi, tetapi juga sebagai bagian dari pendidikan jasmani dan pembentukan kedisiplinan bagi perempuan bangsawan keraton.'
+  },
+  Umbul_Kuras: {
+    mediaIndex: 36,
+    title: 'Umbul Kuras',
+    history: 'Umbul Kuras merupakan kolam pemandian yang diperuntukkan bagi perempuan dewasa di lingkungan kerajaan. Nama “Kuras” berkaitan dengan sistem aliran air yang keluar dari kolam dan kemudian mengalir menuju Kali Winongo sebagai bagian dari sistem sirkulasi air Tamansari. Kolam ini memiliki makna simbolis mengenai proses kedewasaan dan penyucian diri. Air yang terus mengalir keluar dari kolam melambangkan perjalanan kehidupan, kematangan, serta pembersihan lahir dan batin dalam filosofi budaya Jawa.'
+  },
+Gedhong_LopoLopo: {
+  mediaIndex: 53,
+  title: 'Gedhong Lopo-Lopo',
+  history: 'Gedhong Lopo-Lopo merupakan salah satu bagian bangunan di kawasan Taman Sari yang pada masa dahulu masih berdiri sebagai bagian dari kompleks taman kerajaan Kesultanan Yogyakarta. Namun, bangunan tersebut saat ini sudah tidak lagi utuh karena mengalami kerusakan akibat gempa bumi yang pernah melanda wilayah Yogyakarta. Dahulu bangunan ini digunakan sebagai tempat persinggahan dan peristirahatan sementara bagi Sri Sultan sebelum menuju ruang utama tempat beliau beristirahat bersama permaisuri.'
+},
+};
+
+function getFeatureName(props){
+  return Object.values(props).find(Boolean) || 'Tamansari Yogyakarta';
+}
+
+function getTourTarget(name){
+  return tourTargets[name] || {
+    mediaIndex: 1,
+    title: name.replace(/_/g, ' '),
+    history: 'Objek ini merupakan bagian dari Situs Taman Sari Yogyakarta.'
+  };
+}
+
+function createPopup(e){
+
+const props = e.features[0].properties;
+
+const nama = getFeatureName(props);
+
+const target = getTourTarget(nama);
+
+const tourUrl = `virtualtour.html?media-index=${target.mediaIndex}`;
+const previewUrl = `../virtualtour/index.htm?media-index=${target.mediaIndex}&preview=1&clean=3`;
+
+document.getElementById('miniTourFrame').src = previewUrl;
+document.getElementById('miniTourLink').href = tourUrl;
+document.getElementById('openTourLink').href = tourUrl;
+
+document.getElementById('building-info').innerHTML =
+`
+<h3 style="font-size:20px; margin-bottom:10px;">
+${target.title}
+</h3>
+
+<p>
+${target.history}
+</p>
+
+<a href="${tourUrl}" class="popup-btn" style="margin-top:16px;">
+Lihat Panorama Ini
+</a>
+`;
+
+new mapboxgl.Popup()
+
+.setLngLat(e.lngLat)
+
+.setHTML(`
+
+<h3>${target.title}</h3>
+
+
+
+<a class="popup-btn"
+href="${tourUrl}">
+
+Lihat Panorama Ini
+
+</a>
+
+`)
+
+.addTo(map);
+
+}
+
+
+
+
+// POPUP EVENT
+
+map.on('click','bangunan-3d',createPopup);
+
+map.on('click','kolam',createPopup);
+
+
+
+
+// CURSOR
+
+map.on('mouseenter','bangunan-3d',()=>{
+
+map.getCanvas().style.cursor='pointer';
+
+});
+
+map.on('mouseleave','bangunan-3d',()=>{
+
+map.getCanvas().style.cursor='';
+
+});
+
+
+
+
+// ROUTE SYSTEM
+
+let originMarker = null;
+let vehicleMarker = null;
+
+
+
+
+// DOUBLE CLICK MAP
+
+map.on('dblclick',async(e)=>{
+
+const start = [
+
+e.lngLat.lng,
+e.lngLat.lat
+
+];
+
+
+
+
+// PILIH KENDARAAN
+
+const vehicleType =
+
+document.getElementById('vehicle').value;
+
+
+
+
+// HAPUS MARKER LAMA
+
+if(originMarker){
+
+originMarker.remove();
+
+}
+
+if(vehicleMarker){
+
+vehicleMarker.remove();
+
+}
+
+
+
+
+// TITIK AWAL
+
+originMarker = new mapboxgl.Marker({
+
+color:'blue'
+
+})
+
+.setLngLat(start)
+
+.addTo(map);
+
+
+
+
+// ICON KENDARAAN
+
+const vehicle = document.createElement('div');
+
+vehicle.className='vehicle-marker';
+
+
+
+
+// PILIH ICON
+
+if(vehicleType === 'cycling'){
+
+vehicle.innerHTML=`
+<div class="vehicle-icon">
+🏍️
+</div>
+`;
+
+}else{
+
+vehicle.innerHTML=`
+<div class="vehicle-icon">
+🚗
+</div>
+`;
+
+}
+
+
+
+
+// MARKER VEHICLE
+
+vehicleMarker = new mapboxgl.Marker(vehicle)
+
+.setLngLat(start)
+
+.addTo(map);
+
+
+
+
+// REQUEST ROUTE
+
+const query = await fetch(
+
+`https://api.mapbox.com/directions/v5/mapbox/${vehicleType}/${start[0]},${start[1]};${tamanSari[0]},${tamanSari[1]}?alternatives=false&geometries=geojson&overview=full&steps=true&language=id&access_token=${mapboxgl.accessToken}`
+
+);
+
+const json = await query.json();
+
+const data = json.routes[0];
+
+const route = data.geometry;
+
+
+
+
+// JARAK & ESTIMASI
+
+const distance =
+
+(data.distance / 1000).toFixed(2);
+
+const duration =
+
+(data.duration / 60).toFixed(0);
+
+
+
+
+// INFO KENDARAAN
+
+let kendaraanText='';
+
+if(vehicleType === 'cycling'){
+
+kendaraanText='Motor / Roda 2';
+
+}else{
+
+kendaraanText='Mobil / Roda 4';
+
+}
+
+
+
+
+// TAMPILKAN INFO
+
+/* INFORMASI RUTE */
+
+document.getElementById('route-info')
+.innerHTML =
+
+`
+
+<h3 style="margin-bottom:15px;">
+Informasi Rute
+</h3>
+
+<b>
+Kendaraan :
+</b>
+
+<br>
+
+${vehicleType === 'cycling'
+? 'Motor / Roda 2'
+: 'Mobil / Roda 4'}
+
+<br><br>
+
+<b>
+Jarak :
+</b>
+
+<br>
+
+${distance} km
+
+<br><br>
+
+<b>
+Estimasi :
+</b>
+
+<br>
+
+${duration} menit
+
+`;
+
+
+/* PETUNJUK RUTE */
+
+const stepsContainer =
+document.getElementById("steps");
+
+/* BUTTON POPUP */
+
+stepsContainer.innerHTML =
+
+`
+
+<button id="showRouteBtn"
+
+style="
+width:100%;
+padding:14px;
+border:none;
+border-radius:14px;
+background:#c1121f;
+color:white;
+font-size:15px;
+font-weight:bold;
+cursor:pointer;
+margin-top:10px;
+">
+
+Petunjuk Rute Tercepat
+
+</button>
+
+<div id="routeSteps"
+style="display:none; margin-top:15px;">
+</div>
+
+`;
+
+const routeSteps =
+document.getElementById("routeSteps");
+
+const showRouteBtn =
+document.getElementById("showRouteBtn");
+
+/* SAAT BUTTON DIKLIK */
+
+showRouteBtn.onclick = ()=>{
+
+if(routeSteps.style.display === "block"){
+
+routeSteps.style.display = "none";
+
+showRouteBtn.innerHTML =
+"Petunjuk Rute Tercepat";
+
+}else{
+
+routeSteps.style.display = "block";
+
+showRouteBtn.innerHTML =
+"Tutup Petunjuk";
+
+}
+
+/* TOGGLE */
+
+if(showRouteBtn.dataset.open === "true"){
+
+routeSteps.style.display = "none";
+
+showRouteBtn.innerHTML =
+"Petunjuk Rute Tercepat";
+
+showRouteBtn.style.background =
+"#c1121f";
+
+showRouteBtn.dataset.open = "false";
+
+}else{
+
+routeSteps.style.display = "block";
+
+showRouteBtn.innerHTML =
+"Tutup Petunjuk";
+
+showRouteBtn.style.background =
+"#374151";
+
+showRouteBtn.dataset.open = "true";
+
+}
+
+};
+
+/* LOOP PETUNJUK */
+
+data.legs[0].steps.forEach((step,index)=>{
+
+const div =
+document.createElement("div");
+
+/* JARAK */
+
+const jarakStep =
+(step.distance / 1000)
+.toFixed(2);
+
+/* TRANSLATE */
+
+let instruction =
+step.maneuver.instruction;
+
+/* INDONESIA */
+
+instruction =
+instruction
+
+.replace("Turn right","Belok kanan")
+.replace("Turn left","Belok kiri")
+.replace("Head","Mengemudi")
+.replace("Continue","Lurus terus")
+.replace("Keep right","Tetap di kanan")
+.replace("Keep left","Tetap di kiri")
+.replace("Slight right","Belok sedikit ke kanan")
+.replace("Slight left","Belok sedikit ke kiri")
+.replace("U-turn","Putar balik")
+.replace("Destination will be on the right","Tujuan berada di kanan")
+.replace("Destination will be on the left","Tujuan berada di kiri")
+.replace("Your destination is on the right","Tujuan berada di kanan")
+.replace("Your destination is on the left","Tujuan berada di kiri")
+.replace("onto","menuju")
+.replace("to stay on","tetap di")
+.replace("Merge","Masuk ke")
+.replace("Take the ramp","Masuk jalur")
+.replace("At the roundabout","Di bundaran")
+.replace("Exit the roundabout","Keluar bundaran")
+.replace("Drive","Lewati")
+.replace("drive","lewati")
+.replace("on","di")
+.replace("toward","menuju")
+.replace("Continue","Lanjut")
+.replace("Continue onto","Lanjut ke")
+.replace("Continue on","Lanjut di")
+.replace("towards","menuju")
+.replace("Bersepeda","Mengemudi")
+.replace("bersepeda","mengemudi")
+.replace("ke Selatan","ke arah tujuan")
+.replace("ke Utara","ke arah tujuan")
+.replace("ke Timur","ke arah tujuan")
+.replace("ke Barat","ke arah tujuan")
+.replace("south","arah tujuan")
+.replace("north","arah tujuan")
+.replace("east","arah tujuan")
+.replace("west","arah tujuan")
+.replace("Anda sudah sampai di tujuan,","Anda telah sampai di tujuan.")
+instruction =
+instruction
+
+.replace("Turn right onto","Belok kanan ke")
+.replace("Turn left onto","Belok kiri ke")
+
+.replace("Turn right","Belok kanan.")
+.replace("Turn left","Belok kiri.")
+
+.replace("Head","Mulai perjalanan")
+.replace("Continue","Lurus terus")
+
+.replace("Keep right","Tetap di kanan.")
+.replace("Keep left","Tetap di kiri.")
+
+.replace("Slight right","Belok sedikit ke kanan.")
+.replace("Slight left","Belok sedikit ke kiri.")
+
+.replace("U-turn","Putar balik.")
+
+.replace("Destination will be on the right","Tujuan berada di kanan.")
+.replace("Destination will be on the left","Tujuan berada di kiri.")
+
+.replace("Your destination is on the right","Anda telah sampai di tujuan.")
+.replace("Your destination is on the left","Anda telah sampai di tujuan.")
+
+.replace("onto","ke")
+.replace("to stay on","tetap di")
+
+.replace("Merge","Masuk ke")
+.replace("Take the ramp","Masuk jalur")
+
+.replace("At the roundabout","Di bundaran")
+.replace("Exit the roundabout","Keluar bundaran.")
+
+.replace("Drive","Lewati")
+.replace("drive","lewati")
+
+.replace("toward","menuju")
+.replace("towards","menuju")
+
+.replace("Continue onto","Lanjut ke")
+.replace("Continue on","Lanjut di")
+
+.replace("north","arah tujuan")
+.replace("south","arah tujuan")
+.replace("east","arah tujuan")
+.replace("west","arah tujuan");;
+
+/* HAPUS KATA INGGRIS SISA */
+
+instruction =
+instruction
+.replace("north","Utara")
+.replace("south","Selatan")
+.replace("east","Timur")
+.replace("west","Barat");
+
+/* TAMPILKAN */
+
+div.innerHTML =
+
+`
+
+<div style="
+background:rgba(255,255,255,0.08);
+padding:12px;
+border-radius:14px;
+margin-bottom:12px;
+backdrop-filter:blur(10px);
+">
+
+<b style="
+font-size:15px;
+color:white;
+">
+
+${index + 1}. Petunjuk
+
+</b>
+
+<br><br>
+
+<div style="
+line-height:1.7;
+font-size:14px;
+color:white;
+">
+
+${instruction}
+
+</div>
+
+<br>
+
+<div style="
+font-size:13px;
+opacity:0.8;
+color:white;
+">
+
+${jarakStep} km
+
+</div>
+
+</div>
+
+`;
+
+routeSteps.appendChild(div);
+
+});
+
+
+// HAPUS ROUTE LAMA
+
+if(map.getSource('route')){
+
+map.removeLayer('route');
+
+map.removeSource('route');
+
+}
+
+
+
+
+// SOURCE ROUTE
+
+map.addSource('route',{
+
+type:'geojson',
+
+data:{
+
+type:'Feature',
+
+properties:{},
+
+geometry:route
+
+}
+
+});
+
+
+
+
+// ROUTE MERAH
+
+map.addLayer({
+
+id:'route',
+
+type:'line',
+
+source:'route',
+
+layout:{
+
+'line-join':'round',
+'line-cap':'round'
+
+},
+
+paint:{
+
+'line-color':'#ff0000',
+
+'line-width':8,
+
+'line-opacity':0.9,
+
+'line-blur':1
+
+}
+
+});
+
+
+
+
+// ANIMASI KENDARAAN
+
+const coordinates = route.coordinates;
+
+let i = 0;
+
+function animateVehicle(){
+
+if(i < coordinates.length){
+
+vehicleMarker.setLngLat(
+coordinates[i]
+);
+
+i++;
+
+requestAnimationFrame(
+animateVehicle
+);
+
+}
+
+}
+
+animateVehicle();
+
+});
+
+
+
+
+// BASEMAP SWITCHER
+
+document.getElementById('basemap')
+
+.addEventListener('change',function(){
+
+const styleUrl =
+
+'mapbox://styles/mapbox/' + this.value;
+
+
+
+
+// GANTI STYLE
+
+map.setStyle(styleUrl);
+
+
+
+
+// LOAD ULANG SEMUA LAYER
+
+map.once('style.load',()=>{
+
+loadTamansariLayers();
+
+});
+
+});
+
+</script>
+
+</body>
+</html>

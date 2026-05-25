@@ -1,0 +1,13 @@
+.DS_Store
+Thumbs.db
+
+# Dependency and build artifacts
+node_modules/
+dist/
+build/
+.vercel/
+
+# Logs and local environment files
+*.log
+.env
+.env.*
